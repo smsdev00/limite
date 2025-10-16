@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Límites Matemáticos - Exploración Interactiva</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <script src="https://cdn.plot.ly/plotly-2.26.0.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .glass {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            outline: none;
+            opacity: 0.8;
+            transition: opacity 0.2s;
+        }
+        
+        .slider:hover {
+            opacity: 1;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        
+        .card-hover {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.5);
+        }
+        
+        .math {
+            font-family: 'Cambria Math', 'Times New Roman', serif;
+            font-style: italic;
+        }
+        
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen py-8 px-4">
+    <div id="app">
+        <div class="max-w-7xl mx-auto">
+            <!-- Header -->
+            <header class="text-center mb-12 animate-fade-in">
+                <h1 class="text-5xl font-bold text-white mb-4">Límites Matemáticos</h1>
+                <p class="text-xl text-white opacity-90">Exploración Interactiva del Concepto Fundamental del Cálculo</p>
+            </header>
+
+            <!-- Definición -->
+            <section class="glass p-8 mb-8 card-hover animate-fade-in">
+                <h2 class="text-3xl font-bold gradient-text mb-6">📚 Definición Formal</h2>
+                <div class="bg-purple-50 p-6 rounded-lg mb-4">
+                    <p class="text-lg mb-4">
+                        Sea <span class="math">f</span> una función definida en un intervalo abierto que contiene a 
+                        <span class="math">a</span> (excepto posiblemente en <span class="math">a</span>). Decimos que:
+                    </p>
+                    <div class="text-center text-2xl my-6 font-semibold">
+                        lim<sub class="text-lg">x→a</sub> f(x) = L
+                    </div>
+                    <p class="text-lg">
+                        si para todo <span class="math">ε > 0</span>, existe un <span class="math">δ > 0</span> tal que:
+                    </p>
+                    <div class="text-center text-xl my-4 bg-white p-4 rounded-lg">
+                        si 0 < |x - a| < δ, entonces |f(x) - L| < ε
+                    </div>
+                </div>
+                <p class="text-gray-700 text-lg">
+                    <strong>Interpretación:</strong> El límite de <span class="math">f(x)</span> cuando 
+                    <span class="math">x</span> tiende a <span class="math">a</span> es <span class="math">L</span>, 
+                    si podemos hacer que <span class="math">f(x)</span> esté arbitrariamente cerca de <span class="math">L</span> 
+                    tomando <span class="math">x</span> suficientemente cerca de <span class="math">a</span>.
+                </p>
+            </section>
+
+            <!-- Ejemplo 1: Límite básico -->
+            <section class="glass p-8 mb-8 card-hover">
+                <h2 class="text-3xl font-bold gradient-text mb-6">🎯 Ejemplo 1: Límite Básico</h2>
+                <div class="mb-6">
+                    <p class="text-xl mb-4">
+                        Exploremos: <span class="text-2xl font-semibold">lim<sub>x→a</sub> (mx + b)</span>
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-lg font-semibold mb-2">Pendiente (m): {{ m1 }}</label>
+                            <input type="range" v-model.number="m1" min="-3" max="3" step="0.1" class="slider">
+                        </div>
+                        <div>
+                            <label class="block text-lg font-semibold mb-2">Intercepto (b): {{ b1 }}</label>
+                            <input type="range" v-model.number="b1" min="-5" max="5" step="0.1" class="slider">
+                        </div>
+                        <div>
+                            <label class="block text-lg font-semibold mb-2">Punto a: {{ a1 }}</label>
+                            <input type="range" v-model.number="a1" min="-5" max="5" step="0.1" class="slider">
+                        </div>
+                    </div>
+                    <div class="bg-purple-50 p-4 rounded-lg text-center text-xl font-semibold">
+                        lim<sub>x→{{ a1 }}</sub> ({{ m1 }}x + {{ b1 }}) = {{ (m1 * a1 + b1).toFixed(2) }}
+                    </div>
+                </div>
+                <div id="plot1" class="w-full" style="height: 400px;"></div>
+            </section>
+
+            <!-- Ejemplo 2: Límite con discontinuidad removible -->
+            <section class="glass p-8 mb-8 card-hover">
+                <h2 class="text-3xl font-bold gradient-text mb-6">🔍 Ejemplo 2: Discontinuidad Removible</h2>
+                <div class="mb-6">
+                    <p class="text-xl mb-4">
+                        Función: <span class="text-2xl font-semibold">f(x) = (x² - a²)/(x - a)</span>
+                    </p>
+                    <p class="text-gray-700 mb-4">
+                        Esta función no está definida en x = a, pero el límite existe y es igual a 2a.
+                    </p>
+                    <div class="mb-4">
+                        <label class="block text-lg font-semibold mb-2">Valor de a: {{ a2 }}</label>
+                        <input type="range" v-model.number="a2" min="0.5" max="4" step="0.1" class="slider">
+                    </div>
+                    <div class="bg-purple-50 p-4 rounded-lg text-center text-xl font-semibold">
+                        lim<sub>x→{{ a2 }}</sub> (x² - {{ a2 }}²)/(x - {{ a2 }}) = {{ (2 * a2).toFixed(2) }}
+                    </div>
+                </div>
+                <div id="plot2" class="w-full" style="height: 400px;"></div>
+            </section>
+
+            <!-- Ejemplo 3: Límites laterales -->
+            <section class="glass p-8 mb-8 card-hover">
+                <h2 class="text-3xl font-bold gradient-text mb-6">↔️ Ejemplo 3: Límites Laterales</h2>
+                <div class="mb-6">
+                    <p class="text-xl mb-4">
+                        Función definida por partes en x = {{ a3 }}:
+                    </p>
+                    <div class="bg-white p-4 rounded-lg mb-4 text-lg">
+                        <p>f(x) = x² si x < {{ a3 }}</p>
+                        <p>f(x) = 2x + k si x ≥ {{ a3 }}</p>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-lg font-semibold mb-2">Punto a: {{ a3 }}</label>
+                        <input type="range" v-model.number="a3" min="-2" max="2" step="0.1" class="slider">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-lg font-semibold mb-2">Parámetro k: {{ k3 }}</label>
+                        <input type="range" v-model.number="k3" min="-5" max="5" step="0.1" class="slider">
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-blue-50 p-4 rounded-lg text-center">
+                            <p class="font-semibold">Límite por izquierda</p>
+                            <p class="text-xl">lim<sub>x→{{ a3 }}<sup>-</sup></sub> f(x) = {{ (a3 * a3).toFixed(2) }}</p>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-lg text-center">
+                            <p class="font-semibold">Límite por derecha</p>
+                            <p class="text-xl">lim<sub>x→{{ a3 }}<sup>+</sup></sub> f(x) = {{ (2 * a3 + k3).toFixed(2) }}</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 p-4 rounded-lg text-center text-lg font-semibold" 
+                         :class="limitsEqual ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'">
+                        {{ limitsEqual ? '✓ El límite existe' : '✗ El límite no existe (límites laterales diferentes)' }}
+                    </div>
+                </div>
+                <div id="plot3" class="w-full" style="height: 400px;"></div>
+            </section>
+
+            <!-- Propiedades -->
+            <section class="glass p-8 mb-8 card-hover">
+                <h2 class="text-3xl font-bold gradient-text mb-6">⚡ Propiedades de los Límites</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-purple-50 p-6 rounded-lg">
+                        <h3 class="text-xl font-bold mb-3">Suma</h3>
+                        <p>lim[f(x) + g(x)] = lim f(x) + lim g(x)</p>
+                    </div>
+                    <div class="bg-blue-50 p-6 rounded-lg">
+                        <h3 class="text-xl font-bold mb-3">Producto</h3>
+                        <p>lim[f(x) · g(x)] = lim f(x) · lim g(x)</p>
+                    </div>
+                    <div class="bg-green-50 p-6 rounded-lg">
+                        <h3 class="text-xl font-bold mb-3">Cociente</h3>
+                        <p>lim[f(x)/g(x)] = lim f(x) / lim g(x)</p>
+                        <p class="text-sm mt-2">si lim g(x) ≠ 0</p>
+                    </div>
+                    <div class="bg-yellow-50 p-6 rounded-lg">
+                        <h3 class="text-xl font-bold mb-3">Potencia</h3>
+                        <p>lim[f(x)]<sup>n</sup> = [lim f(x)]<sup>n</sup></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <footer class="text-center text-white mt-12">
+                <p class="text-lg opacity-90">Calculadora Interactiva de Límites | Matemática Universitaria</p>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    m1: 2,
+                    b1: 1,
+                    a1: 2,
+                    a2: 2,
+                    a3: 0,
+                    k3: 0
+                }
+            },
+            computed: {
+                limitsEqual() {
+                    const leftLimit = this.a3 * this.a3;
+                    const rightLimit = 2 * this.a3 + this.k3;
+                    return Math.abs(leftLimit - rightLimit) < 0.01;
+                }
+            },
+            watch: {
+                m1() { this.updatePlot1(); },
+                b1() { this.updatePlot1(); },
+                a1() { this.updatePlot1(); },
+                a2() { this.updatePlot2(); },
+                a3() { this.updatePlot3(); },
+                k3() { this.updatePlot3(); }
+            },
+            mounted() {
+                this.updatePlot1();
+                this.updatePlot2();
+                this.updatePlot3();
+            },
+            methods: {
+                updatePlot1() {
+                    const x = [];
+                    const y = [];
+                    for (let i = -6; i <= 6; i += 0.1) {
+                        x.push(i);
+                        y.push(this.m1 * i + this.b1);
+                    }
+
+                    const trace1 = {
+                        x: x,
+                        y: y,
+                        type: 'scatter',
+                        mode: 'lines',
+                        name: 'f(x) = ' + this.m1 + 'x + ' + this.b1,
+                        line: { color: '#667eea', width: 3 }
+                    };
+
+                    const limitValue = this.m1 * this.a1 + this.b1;
+                    const trace2 = {
+                        x: [this.a1],
+                        y: [limitValue],
+                        type: 'scatter',
+                        mode: 'markers',
+                        name: 'Límite',
+                        marker: { size: 12, color: '#764ba2' }
+                    };
+
+                    const layout = {
+                        title: 'Límite de una Función Lineal',
+                        xaxis: { title: 'x', gridcolor: '#e5e7eb' },
+                        yaxis: { title: 'f(x)', gridcolor: '#e5e7eb' },
+                        plot_bgcolor: '#fefefe',
+                        paper_bgcolor: '#fefefe'
+                    };
+
+                    Plotly.newPlot('plot1', [trace1, trace2], layout, {responsive: true});
+                },
+                
+                updatePlot2() {
+                    const x = [];
+                    const y = [];
+                    for (let i = -5; i <= 5; i += 0.05) {
+                        if (Math.abs(i - this.a2) > 0.01) {
+                            x.push(i);
+                            y.push((i * i - this.a2 * this.a2) / (i - this.a2));
+                        }
+                    }
+
+                    const trace1 = {
+                        x: x,
+                        y: y,
+                        type: 'scatter',
+                        mode: 'lines',
+                        name: 'f(x) = (x² - a²)/(x - a)',
+                        line: { color: '#667eea', width: 3 }
+                    };
+
+                    const limitValue = 2 * this.a2;
+                    const trace2 = {
+                        x: [this.a2],
+                        y: [limitValue],
+                        type: 'scatter',
+                        mode: 'markers',
+                        name: 'Límite = ' + limitValue.toFixed(2),
+                        marker: { size: 15, color: '#764ba2', symbol: 'circle-open', line: { width: 3 } }
+                    };
+
+                    const layout = {
+                        title: 'Función con Discontinuidad Removible',
+                        xaxis: { title: 'x', gridcolor: '#e5e7eb' },
+                        yaxis: { title: 'f(x)', gridcolor: '#e5e7eb' },
+                        plot_bgcolor: '#fefefe',
+                        paper_bgcolor: '#fefefe'
+                    };
+
+                    Plotly.newPlot('plot2', [trace1, trace2], layout, {responsive: true});
+                },
+                
+                updatePlot3() {
+                    const xLeft = [];
+                    const yLeft = [];
+                    for (let i = -5; i < this.a3; i += 0.1) {
+                        xLeft.push(i);
+                        yLeft.push(i * i);
+                    }
+
+                    const xRight = [];
+                    const yRight = [];
+                    for (let i = this.a3; i <= 5; i += 0.1) {
+                        xRight.push(i);
+                        yRight.push(2 * i + this.k3);
+                    }
+
+                    const trace1 = {
+                        x: xLeft,
+                        y: yLeft,
+                        type: 'scatter',
+                        mode: 'lines',
+                        name: 'f(x) = x² (x < a)',
+                        line: { color: '#3b82f6', width: 3 }
+                    };
+
+                    const trace2 = {
+                        x: xRight,
+                        y: yRight,
+                        type: 'scatter',
+                        mode: 'lines',
+                        name: 'f(x) = 2x + k (x ≥ a)',
+                        line: { color: '#10b981', width: 3 }
+                    };
+
+                    const leftLimit = this.a3 * this.a3;
+                    const rightLimit = 2 * this.a3 + this.k3;
+
+                    const trace3 = {
+                        x: [this.a3],
+                        y: [leftLimit],
+                        type: 'scatter',
+                        mode: 'markers',
+                        name: 'Límite izquierda',
+                        marker: { size: 12, color: '#3b82f6', symbol: 'circle-open', line: { width: 2 } }
+                    };
+
+                    const trace4 = {
+                        x: [this.a3],
+                        y: [rightLimit],
+                        type: 'scatter',
+                        mode: 'markers',
+                        name: 'Límite derecha',
+                        marker: { size: 12, color: '#10b981' }
+                    };
+
+                    const layout = {
+                        title: 'Límites Laterales',
+                        xaxis: { title: 'x', gridcolor: '#e5e7eb' },
+                        yaxis: { title: 'f(x)', gridcolor: '#e5e7eb' },
+                        plot_bgcolor: '#fefefe',
+                        paper_bgcolor: '#fefefe'
+                    };
+
+                    Plotly.newPlot('plot3', [trace1, trace2, trace3, trace4], layout, {responsive: true});
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
